@@ -13,6 +13,13 @@ time and time to apex.
 > is designed but not started; the open work is listed in
 > [BACKLOG.md](BACKLOG.md).
 
+**Footage and datasets:** [Data](#data-footage-and-datasets).
+
+**Final report and slides:** [report/](report/README.md)
+([PDF](report/Final-Project-Report-Doyne.pdf)) and [slides/](slides/README.md)
+([PDF](slides/FollowThrough-Final-Presentation.pdf)). Every folder has its
+own `README.md` describing its contents and how to run or reproduce them.
+
 **Want to see it run?** [WALKTHROUGH.md](WALKTHROUGH.md) takes a fresh
 clone to a processed video in about half an hour, with no GPU required.
 
@@ -29,8 +36,8 @@ clone to a processed video in about half an hour, with no GPU required.
 Measured on the reference clip (28 s, 3840×2160, 60 fps, 1,674 frames):
 the GPU detection pipeline runs at about 100 fps of pipeline compute
 (18.5 s wall), the CPU tier on ONNX Runtime at about 23 fps (66.8 s), and
-both find the same five shots with the same results. The web app has 705
-unit tests and the API 202.
+both find the same five shots with the same results. The web app has 710
+unit tests and the API 217.
 
 ## How it fits together
 
@@ -79,6 +86,13 @@ telemetry fidelity.
 | `research/training/` | The model matrix (3 types × 3 sizes × 3 resolutions) and the AWS setup that trains it: one worker image, an S3 bucket, spot and on-demand GPU groups |
 | `research/sweep/` | The 432-run configuration sweep on EC2 g5: the worker image, the decode benchmark, scoring against `burkelake8`'s ground truth, the results and the figures for the three levers (speed, accuracy, fidelity) |
 
+**The write-up**
+
+| Directory | What it is |
+| --- | --- |
+| `report/` | The final project report: PDF, LaTeX source and figures |
+| `slides/` | The final presentation: PowerPoint and PDF |
+
 ## Running it locally
 
 Full instructions, readiness checks and known quirks are in
@@ -125,7 +139,42 @@ than the recording that is analysed afterwards.
 - [cpp/README.md](cpp/README.md): the C++ toolchain, build, telemetry contract and gotchas.
 - [python/README.md](python/README.md): the Python environment, training and TensorRT export.
 - [follow-through-pro-19/README.md](follow-through-pro-19/README.md): the web app.
-- [docs/decisions/](docs/decisions/): dated design decisions.
+- [springboot/README.md](springboot/README.md): the REST API.
+- [js/README.md](js/README.md): the signaling relay.
+- [deploy/README.md](deploy/README.md): the EC2 deployment.
+- [research/README.md](research/README.md): the research study.
+- [report/README.md](report/README.md) and [slides/README.md](slides/README.md): the final report and presentation.
+- [docs/decisions/](docs/decisions/README.md): dated design decisions.
+
+## Data: footage and datasets
+
+The footage and training datasets are too large for git (most clips are
+over GitHub's 100 MB file limit), so they are shared from a Google Drive
+folder instead: **[FollowThrough data](https://drive.google.com/drive/folders/1udmY5p32WkpDy8n31UAJLlj7isPYfdHI)** (about 8.8 GB, view
+access for anyone with the link).
+
+| Drive folder | Contents | Size | Goes to |
+| --- | --- | --- | --- |
+| `videos/` | All 18 recorded clips, in their `test/` and `train1`–`train5/` folders. `train3/burkelake8.MOV` is the clip the research study and the walkthrough use | 3.8 GB | `python/videos/` |
+| `datasets/object-detection-train3.zip` | The object-detection dataset (ball, player, rim, net, backboard) the app's detector and the study's `obj` models were trained on, YOLO format | 3.4 GB | unzip into `python/data-sets/object-detection/` |
+| `datasets/court-keypoints-train2.zip` | The court-keypoint dataset the app's court model and the study's `court` models were trained on, YOLO pose format | 1.6 GB | unzip into `python/data-sets/pose-model/` |
+
+The clips in the folder are the recordings with their embedded metadata
+(including location) removed by a lossless remux: every video frame is
+byte-for-byte the original, so frame numbers in the study's ground truth
+still hold.
+
+The app's model files and the study clip are also on the public
+[`v1-local` release](https://github.com/Patrick-Doyne/followthrough/releases/tag/v1-local),
+which `./scripts/fetch-demo-assets.sh` downloads; that is all the app and
+the walkthrough need.
+
+Not shared anywhere, because each can be regenerated or was superseded:
+four earlier dataset iterations (about 5.6 GB), the frames extracted from
+the clips for labelling (`python/frames/`, 6.3 GB, from
+`frames/extract-frames.py`), prediction output videos (4.1 GB), the
+weights of training runs the app does not use, GPU-specific TensorRT
+engines, and build output and downloaded tools.
 
 ## What is not in the repository
 

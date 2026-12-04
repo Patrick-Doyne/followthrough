@@ -45,9 +45,9 @@ Configuration is read from `.env.local` (gitignored):
 | `npm test` / `npm run test:watch` | vitest, one shot or watching |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
 | `npm run shots -- <outDir> "<path>[,<path>]"` | `scripts/shoot.mjs`: signs into the running dev server and screenshots the given routes at laptop (dark and light) and phone widths; `FT_EMAIL`, `FT_PASSWORD`, `BASE` override the defaults |
-| `npm run brand` | `scripts/gen-brand-assets.ts`: regenerates `public/brand/` and the favicons from `brand-source/followthrough-logo.png` |
+| `npm run brand` | `scripts/gen-brand-assets.ts`: regenerates `public/brand/`, the favicons and `src/lib/brand-asset.ts` (the lockup's path and size) from `brand-source/followthrough-logo.png` |
 
-Two more scripts are not run from npm: `scripts/prepare-playback.ts` is
+Five more scripts are not run from npm: `scripts/prepare-playback.ts` is
 invoked by the API for every uploaded video (thumbnail plus, for a codec
 no browser plays or a rotation flag, an upright H.264 playback copy — the
 upload is never modified); `scripts/live-check.mjs` drives the Live page

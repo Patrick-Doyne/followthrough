@@ -19,4 +19,7 @@ app's models at the app's cadence, so the study adds no behaviour to the app.
 
 The results and figures are committed in `sweep/results/`. Everything large
 (datasets, weights, engines, per-run telemetry) lives in the S3 bucket that
-`training/terraform/storage` creates; nothing large is kept here.
+`training/terraform/storage` creates; nothing large is kept here. The
+study clip and the two training datasets are also shared from the Google
+Drive folder in the root README's
+[Data](../README.md#data-footage-and-datasets) section.

@@ -17,23 +17,14 @@
 #                                             # exporting TensorRT engines on a GPU
 #
 # FOLLOWTHROUGH_REPO=owner/repo overrides the repository the assets are
-# fetched from (default: parsed from this checkout's "origin" remote);
+# fetched from (default: Patrick-Doyne/followthrough, so the script also
+# works from a copy of this code inside another repository or a zip);
 # FOLLOWTHROUGH_RELEASE_TAG overrides the release tag.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TAG="${FOLLOWTHROUGH_RELEASE_TAG:-v1-local}"
-REPO="${FOLLOWTHROUGH_REPO:-}"
-
-if [ -z "$REPO" ]; then
-  origin="$(git -C "$ROOT" remote get-url origin 2>/dev/null || true)"
-  REPO="$(printf '%s' "$origin" | sed -E 's#^(git@github\.com:|https://github\.com/|ssh://git@github\.com/)##; s#\.git$##')"
-fi
-if [ -z "$REPO" ]; then
-  echo "Could not work out the GitHub repository from the 'origin' remote." >&2
-  echo "Run with FOLLOWTHROUGH_REPO=owner/repo ./scripts/fetch-demo-assets.sh" >&2
-  exit 1
-fi
+REPO="${FOLLOWTHROUGH_REPO:-Patrick-Doyne/followthrough}"
 
 BASE="https://github.com/$REPO/releases/download/$TAG"
 

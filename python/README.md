@@ -46,16 +46,15 @@ is intentionally isolated from any system-level Python):
 ```
 OpenCV Video Processing/
 └── python/
-    ├── follow_through.py           # main real-time pipeline
     ├── export_engines.py         # .pt -> .engine export, run on the GPU that will load them
     ├── build_engines.py          # ONNX -> .engine with TensorRT alone (no PyTorch), for a fresh instance
     ├── wrap_fp16_onnx.py         # gives an FP16 ONNX export float32 input/output for the C++ binaries
-    ├── train_detect.py           # detect model training
-    ├── train_detect_480.py       # detect model training (480 variant, ruled out)
-    ├── validate_detect.py        # accuracy comparison across trained variants
     ├── videos/
-    │   └── train3/
-    │       └── burkelake8.MOV
+    │   ├── train3/burkelake8.MOV   # sample clip (not in git; fetch-demo-assets.sh)
+    │   └── yolo/
+    │       ├── training/object-detection/train.py, validation.py
+    │       ├── training/pose-model/train-pose-MuSGD.py
+    │       └── testing/pose-model/obj-plus-keypoint.py   # Python real-time pipeline
     ├── runs/
     │   ├── detect/train/weights/
     │   │   ├── best.pt
@@ -65,6 +64,15 @@ OpenCV Video Processing/
     │       └── best.engine
     └── yolo26n-pose.pt / yolo26n-pose.engine
 ```
+
+## Folders
+
+| Folder | What it holds |
+|---|---|
+| [frames/](frames/README.md) | `extract-frames.py`, which samples still frames from a clip for labelling |
+| [images/](images/README.md) | a single-image YOLO check |
+| [runs/](runs/README.md) | training-run folders: arguments, per-epoch metrics and plots for the detector ([runs/detect/](runs/detect/README.md)) and court-keypoint ([runs/pose/](runs/pose/README.md)) runs |
+| [videos/](videos/README.md) | footage (not in git) and, under [videos/yolo/](videos/yolo/README.md), the training, benchmark and Python pipeline scripts |
 
 ## Model files — what each one is for
 
@@ -78,7 +86,8 @@ Three models, each with a `.pt` and a matching `.engine`:
 
 `.pt` files are only ever used by the Python-side training/export
 scripts — never loaded at real-time inference time, in Python or
-C++. `.engine` files are what `follow_through.py` actually runs
+C++. `.engine` files are what the Python pipeline
+(`videos/yolo/testing/pose-model/obj-plus-keypoint.py`) runs
 against, and what the C++ port loads directly.
 
 **Engines are tied to their exact build environment** (GPU, driver,
@@ -101,26 +110,28 @@ format.
 
 ## Training / validation scripts
 
-`train_detect.py` and `train_detect_480.py` were used to test
-whether training at a different resolution than 640 would allow a
-lower `DETECT_IMGSZ` at inference with less accuracy cost.
-`validate_detect.py` ran the resulting models through `model.val()`
-at multiple resolutions to compare. Conclusion: the original
-640-trained model, evaluated at 640, remained the best result
-across all three experiments — the 480 and 1280 variants are kept
-for reference but are not what `follow_through.py` should be pointed
-at.
+The detector is trained by `videos/yolo/training/object-detection/train.py`
+and compared across inference resolutions by `validation.py` beside it
+(`model.val()` at several sizes). Those experiments tested whether a
+lower detector resolution could be used for less accuracy cost; the
+640-trained model evaluated at 640 remained the best, and it is the one the
+app uses (`runs/detect/train`). Note that `train.py` is currently set to
+`imgsz=480`; set it back to 640 to reproduce `runs/detect/train`. The court
+keypoint model is trained by `videos/yolo/training/pose-model/train-pose-MuSGD.py`.
+Each run's arguments and metrics are documented in [runs/](runs/README.md).
+The datasets (`data-sets/`) are not in git.
 
 ## Running the real-time pipeline
 
 ```bash
-python follow_through.py
+# from the repository root, not from python/
+python python/videos/yolo/testing/pose-model/obj-plus-keypoint.py
 ```
 
-Reads from the video path hardcoded near the top of the file —
-update it if the video moves, same relative-path caution as
-everywhere else in this project (OpenCV fails silently on a bad
-path rather than raising an exception).
+It reads `python/videos/train3/burkelake8.MOV` and the three `.engine`
+files by paths relative to the repository root (hardcoded near the top of
+the file); update them if the files move. OpenCV fails silently on a bad
+path rather than raising an exception.
 
 `SHOW_DISPLAY_WINDOW` near the top controls whether a local debug
 window is shown. Set `True` for local development/testing; the

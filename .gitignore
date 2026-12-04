@@ -36,8 +36,10 @@ python/data-sets/
 python/yolo-weights/
 python/frames/*
 !python/frames/extract-frames.py
+!python/frames/README.md
 python/videos/*
 !python/videos/yolo/
+!python/videos/README.md
 # Training-run folders keep their metrics, plots and args; not the sample
 # batch mosaics (about 48 MB across the runs).
 python/runs/**/*_batch*.jpg
@@ -58,6 +60,7 @@ python/models/
 # ---------------------------------------------------------------------------
 .vscode/*
 !.vscode/settings.json
+!.vscode/README.md
 python/.vscode/
 .idea/
 .DS_Store
